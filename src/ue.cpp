@@ -28,5 +28,9 @@ UE::UE(std::string code, std::string intitule, int credits, double coefficient)
             std::format("UE {} : coefficient invalide ({})", code_, coefficient_));
     }
 }
+UE::UE(std::string code, std::string intitule, int credits)
+    : UE(std::move(code), std::move(intitule), credits, static_cast<double>(credits))
+{
+}
 
 } // namespace uin
