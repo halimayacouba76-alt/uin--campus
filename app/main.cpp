@@ -58,33 +58,59 @@ switch (traiterOptions(std::span<char*>(argv, static_cast<std::size_t>(argc)))) 
     case Suite::Erreur:
         return EXIT_FAILURE;
 }
-    std::println("UIN-Campus {} — Relevé d'un étudiant\n", uin::version());
+    try {
+        std::println("UIN-Campus {} — Relevé d'un étudiant\n", uin::version());
 
-    const std::string nom = uin::lireTexte("Nom de l'étudiant : ");
-    const int nbUE = uin::lireEntier("Nombre d'UE (1 à 30) : ", 1, 30);
+        const std::string matricule = uin::lireTexteNonVide("Matricule : ");
+        const std::string nom = uin::lireTexteNonVide("Nom : ");
+        const std::string prenom = uin::lireTexteNonVide("Prénom : ");
 
-    std::vector<double> notes;
-    std::vector<double> coefficients;
+        uin::Etudiant etudiant{matricule, nom, prenom};
 
-    for (int i{1}; i <= nbUE; ++i) {
-        notes.push_back(uin::lireNote(std::format("  Note de l'UE {} : ", i)));
-        coefficients.push_back(
-            static_cast<double>(uin::lireEntier(std::format("  Coefficient de l'UE {} : ", i), 1, 10)));
+        const int nbUE = uin::lireEntier("Nombre d'UE (1 à 30) : ", 1, 30);
+        for (int i{1}; i <= nbUE; ++i) {
+            std::println("\nUE {}", i);
+            const std::string code = uin::lireTexteNonVide("  Code : ");
+            const std::string intitule = uin::lireTexteNonVide("  Intitulé : ");
+            const int credits = uin::lireEntier("  Crédits (1 à 30) : ", 1, 30);
+            const double coefficient = static_cast<double>(
+                uin::lireEntier("  Coefficient (1 à 10) : ", 1, 10));
+
+            const uin::UE ue{code, intitule, credits, coefficient};
+            const uin::Note note{uin::lireNote("  Note : ")};
+            etudiant.enregistrerResultat(ue, note);
+        }
+
+        std::println("\n{:=<72}", "");
+        std::println("Relevé de notes : {} ({})", etudiant.nomComplet(), etudiant.matricule());
+        std::println("{:=<72}", "");
+        std::println("{:<8} {:<30} {:>5} {:>8} {:>6} {}",
+                     "Code", "Intitulé", "Coef", "Crédits", "Note", "Statut");
+        std::println("{:-<72}", "");
+
+        for (const auto& [ue, note] : etudiant.resultats()) {
+            std::println("{:<8} {:<30} {:>5} {:>8} {:>6.2f} {}",
+                         ue.code(),
+                         ue.intitule(),
+                         ue.coefficient(),
+                         ue.credits(),
+                         note.valeur(),
+                         note.estValidante() ? "Validée" : "Non validée");
+        }
+
+        std::println("{:-<72}", "");
+        if (etudiant.aDesResultats()) {
+            const double moyenne = uin::arrondir(etudiant.moyenne());
+            std::println("Moyenne : {:.2f} | Crédits : {} / {} | Mention : {}",
+                         moyenne,
+                         etudiant.creditsObtenus(),
+                         etudiant.creditsInscrits(),
+                         uin::libelle(uin::mentionPour(moyenne)));
+        }
+    } catch (const std::exception& e) {
+        std::println(stderr, "Erreur : {}", e.what());
+        return EXIT_FAILURE;
     }
-
-    const double moyenneGenerale = uin::arrondir(uin::moyenne(notes, coefficients));
-    const auto [mini, maxi, moyenneSimple, ecartType] = uin::calculerStatistiques(notes);
-    const int validees = uin::compterValidees(notes);
-
-    std::println("\n{:-<44}", "");
-    afficherLigne("Étudiant", nom);
-    afficherLigne("Moyenne pondérée", std::format("{:.2f}", moyenneGenerale));
-    afficherLigne("Moyenne simple", std::format("{:.2f}", moyenneSimple));
-    afficherLigne("Note min / max", std::format("{:.2f} / {:.2f}", mini, maxi));
-    afficherLigne("Écart-type", std::format("{:.2f}", ecartType));
-    afficherLigne("UE validées", std::format("{} / {}", validees, nbUE));
-    afficherLigne("Mention", uin::libelle(uin::mentionPour(moyenneGenerale)));
-    std::println("{:-<44}", "");
 
     return EXIT_SUCCESS;
 }
