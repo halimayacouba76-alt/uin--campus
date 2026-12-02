@@ -58,15 +58,16 @@ switch (traiterOptions(std::span<char*>(argv, static_cast<std::size_t>(argc)))) 
     case Suite::Erreur:
         return EXIT_FAILURE;
 }
+
+{
     try {
         std::println("UIN-Campus {} — Relevé d'un étudiant\n", uin::version());
 
-        const std::string matricule = uin::lireTexteNonVide("Matricule : ");
-        const std::string nom = uin::lireTexteNonVide("Nom : ");
-        const std::string prenom = uin::lireTexteNonVide("Prénom : ");
-
-        uin::Etudiant etudiant{matricule, nom, prenom};
-
+        uin::Etudiant etudiant{{
+            .matricule = uin::lireTexteNonVide("Matricule : "),
+            .nom = uin::lireTexteNonVide("Nom : "),
+            .prenom = uin::lireTexteNonVide("Prénom : "),
+        }};
         const int nbUE = uin::lireEntier("Nombre d'UE (1 à 30) : ", 1, 30);
         for (int i{1}; i <= nbUE; ++i) {
             std::println("\nUE {}", i);
@@ -113,4 +114,5 @@ switch (traiterOptions(std::span<char*>(argv, static_cast<std::size_t>(argc)))) 
     }
 
     return EXIT_SUCCESS;
+}
 }

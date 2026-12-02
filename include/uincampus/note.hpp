@@ -15,6 +15,7 @@ public:
     [[nodiscard]] double valeur() const { return valeur_; }
     [[nodiscard]] bool estValidante() const { return valeur_ >= seuilValidation; }
     [[nodiscard]] Mention mention() const { return mentionPour(valeur_); }
+    [[nodiscard]] static Note depuisBareme(double valeur, double bareme);
 
 private:
     double valeur_;
